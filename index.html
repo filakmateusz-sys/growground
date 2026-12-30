@@ -60,6 +60,10 @@ section>h2{margin:3.5rem 0 1rem}footer{margin-top:3rem}
 <input id="q" type="search" placeholder="Szukaj po tytule lub materiałach" aria-label="Szukaj" style="width:100%" hidden>
 <div id="out" aria-live="polite"></div>
 </section>
+<section id="community" hidden aria-labelledby="community-title">
+<h2 id="community-title">Zabawy od rodziców</h2>
+<div class="grid" id="community-list"></div>
+</section>
 </main>
 <footer><div class="awaryjnik-footer">
 <h3>Poproś o Awaryjnik Offline</h3>
@@ -134,6 +138,47 @@ $('draw').onclick=()=>{const l=filtered(),p=l.filter(a=>a!==picked),s=p.length?p
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.closest('.pic')&&!i.src.endsWith('fallback.svg'))i.src='assets/zabawy/fallback.svg'},true);
 addEventListener('hashchange',route);render();route();
 }catch(e){console.warn(e);fail()}
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script>
+(()=>{
+// Po opublikowaniu osobnej karty z zatwierdzonymi zabawami wklej tu jej adres CSV.
+const CSV_URL='https://docs.google.com/spreadsheets/d/1pa5LvNLoPRXjQewA76rvHXZWy-cQmb5aFM-2ZVwd_pk/gviz/tq?tqx=out:csv&headers=1';
+const clean=s=>(s||'').replace(/\*\*|__|^#+\s*/gm,'').trim();
+function parseAI(raw){
+const t=clean(raw);
+const title=t.match(/1\.\s*Ujednolicony tytuł\s*:?\s*([\s\S]*?)(?=\s*2\.\s*Krótki opis|$)/i);
+const desc=t.match(/2\.\s*Krótki opis[^:\n]*:?\s*([\s\S]*?)(?=\s*3\.\s*Post|$)/i);
+return{title:title?title[1].trim():'',desc:desc?desc[1].trim():''};
+}
+// Tekst z arkusza trafia na stronę wyłącznie przez textContent (ochrona przed wstrzyknięciem HTML).
+const el=(tag,text,cls)=>{const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n};
+function card(r){
+const[,age,name,materials,short,author,,ai]=r.map(v=>(v||'').trim());
+const p=parseAI(ai),title=p.title||name,desc=p.desc||short;
+if(!title||!desc)return null;
+const c=el('article','','card');
+if(age){const d=el('div','');d.append(el('span','Wiek: '+age,'tag'));c.append(d)}
+c.append(el('h3',title));
+const text=el('div',desc);text.style.whiteSpace='pre-line';c.append(text);
+if(materials){const m=el('div','');m.append(el('b','Potrzebne: '),materials);c.append(m)}
+if(author)c.append(el('small','Podpis: '+author));
+return c;
+}
+async function load(){
+if(!window.Papa)return;
+try{
+const res=await fetch(CSV_URL,{cache:'no-store'});
+if(!res.ok||(res.headers.get('content-type')||'').includes('text/html'))throw new Error('Arkusz nie jest publicznie dostępny jako CSV');
+const rows=Papa.parse(await res.text(),{skipEmptyLines:'greedy'}).data.slice(1);
+const cards=rows.filter(r=>(r[6]||'').trim()==='zatwierdzone').map(card).filter(Boolean);
+if(!cards.length)return;
+document.getElementById('community-list').replaceChildren(...cards);
+document.getElementById('community').hidden=false;
+}catch(e){console.info('Zabawy od rodziców: '+e.message)}
+}
+load();
 })();
 </script>
 </body>
