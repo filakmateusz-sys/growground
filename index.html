@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GrowGround – zabawy bez ekranu</title>
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:title" content="GrowGround – Zabawy &amp; Rozwój">
+<meta property="og:description" content="Zabawy bez ekranu z tego, co masz pod ręką.">
+<meta property="og:image" content="/assets/og-image.png">
+<style>
+:root{color-scheme:light;--deep:#173f25;--mid:#326b34;--soft:#e8f4e1;--line:#cfe3c4;--sun:#ffbd3e}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1f2d22;background:linear-gradient(#e3f3fa,#f7fbf3 40%,#eaf5e2)}
+main,header,footer{max-width:960px;margin:auto;padding:1rem}h1,h2,h3{color:var(--deep);line-height:1.2}h1{font-size:2.3rem;margin:.5rem 0}
+button,select,input,.btn{font:inherit;min-height:44px;border-radius:14px;border:1.5px solid var(--line);background:#fff;color:var(--deep);padding:.5rem .9rem}
+button,.btn{cursor:pointer;font-weight:700}button:hover{border-color:var(--mid)}:focus-visible{outline:3px solid var(--mid);outline-offset:2px}
+[aria-pressed=true]{background:var(--mid);color:#fff}
+.btn{display:inline-block;text-decoration:none;background:var(--sun);border:0;color:#3a2600}
+.bar{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0;align-items:center}
+.grid{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:1.2rem;box-shadow:0 8px 22px -14px #173f2566;display:flex;flex-direction:column;gap:.6rem}
+.card h3{margin:0}.card .bar{margin:auto 0 0}.tag{display:inline-block;background:var(--soft);border-radius:99px;padding:.1rem .6rem;margin:0 .25rem .25rem 0;font-size:.85rem}
+dialog{width:min(600px,94vw);max-height:90vh;border:0;border-radius:24px;padding:1.4rem}dialog::backdrop{background:#10281899}
+.top{display:flex;justify-content:space-between;align-items:center}.top{gap:.75rem}#logo{display:block;min-width:0}#logo img{display:block;height:auto;width:clamp(170px,32vw,240px);max-width:100%}.top button{flex:none}
+section>h2{margin:3.5rem 0 1rem}footer{margin-top:3rem}
+.hero{text-align:center;padding:3.5rem 1rem 5.5rem;border-radius:32px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 200' preserveAspectRatio='none'%3E%3Cpath d='M0 150Q200 80 420 160T800 120V200H0z' fill='%23b9e0a0'/%3E%3Cpath d='M0 180Q250 140 500 185T800 170V200H0z' fill='%2394cc7e'/%3E%3Ccircle cx='710' cy='40' r='24' fill='%23ffbd3e'/%3E%3C/svg%3E") bottom/100% 60% no-repeat,#d9f0fa}
+.hero h1{font-size:clamp(2rem,7vw,3.2rem)}
+.tiles{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tile{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:1.6rem 1rem;border:0;border-radius:28px;font-weight:400}.tile i{font-size:3.2rem;font-style:normal}.tile b{font-size:1.15rem}
+.top{position:sticky;top:0;z-index:5;background:#f4fbf0f2}#results{scroll-margin-top:100px}
+.tile[aria-pressed=true]{background:var(--mid)!important;color:#fff}
+.grid{align-items:start}.pic{position:relative;overflow:hidden;border-radius:16px;flex:none}.pic img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform .3s}.card:hover .pic img{transform:scale(1.05)}
+.pic span{position:absolute;left:8px;bottom:8px;background:#fffffff0;border-radius:99px;padding:.1rem .7rem;font-size:.85rem;font-weight:700;color:var(--deep)}summary{cursor:pointer;font-weight:700}
+@media (prefers-reduced-motion:reduce){.pic img{transition:none}}
+.awaryjnik-footer{text-align:center;background:var(--soft);border:2px solid var(--line);border-radius:24px;padding:1.5rem}
+.cta{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center;background:var(--soft);border-radius:18px;padding:.8rem 1rem}
+</style>
+</head>
+<body>
+<header class="top"><a href="./" id="logo" ><img src="assets/logo-growground.png" width="808" height="241" alt="GrowGround – Zabawy &amp; Rozwój"></a><button data-view="moje">♥ Moje zabawy</button></header>
+<main>
+<section id="home">
+<div class="hero"><h1>Mniej ekranu, więcej razem</h1><p>Znajdź prostą zabawę z tego, co masz pod ręką.</p><button class="btn" data-go="">Przeglądaj zabawy</button></div>
+<h2>Ile lat ma dziecko?</h2><div class="tiles" id="ageTiles"></div>
+<h2>Na co macie ochotę?</h2><div class="tiles" id="catTiles"></div>
+</section>
+<section id="results">
+<div class="bar"><h2 id="count" aria-live="polite"></h2><button id="clear2">Wyczyść filtr</button></div>
+<nav class="bar" id="tabs" aria-label="Widoki"><button data-view="odkrywaj">Odkrywaj</button><button data-view="lista">Wszystkie zabawy</button><button data-view="moje">Moje zabawy</button></nav>
+<div class="bar" id="filters">
+<select hidden id="age" aria-label="Wiek"><option value="">Każdy wiek</option></select>
+<select hidden id="cat" aria-label="Kategoria"><option value="">Każda kategoria</option></select>
+<select id="time" aria-label="Czas"><option value="">Dowolny czas</option><option value="5">do 5 min</option><option value="10">do 10 min</option><option value="15">do 15 min</option></select>
+<select id="energy" aria-label="Energia"><option value="">Każda energia</option><option>spokojna</option><option>umiarkowana</option><option>dynamiczna</option></select>
+<label><input type="checkbox" id="noprep"> bez przygotowania</label>
+<button class="btn" id="draw">🎲 Losuj zabawę</button>
+</div>
+<input id="q" type="search" placeholder="Szukaj po tytule lub materiałach" aria-label="Szukaj" style="width:100%" hidden>
+<div id="out" aria-live="polite"></div>
+</section>
+</main>
+<footer><div class="awaryjnik-footer">
+<h3>Poproś o Awaryjnik Offline</h3>
+<p>30 zabaw bez ekranu — wyślemy darmowy PDF na Twój e-mail.</p>
+<a href="https://forms.gle/2unarDBPHahoHudD7" target="_blank" rel="noopener noreferrer" class="awaryjnik-btn btn">Odbierz Awaryjnik (PDF)</a>
+</div></footer>
+<dialog id="dlg" aria-label="Szczegóły zabawy"></dialog>
+<script src="data/activities.js"></script>
+<script src="data/activities-4-5-motoryka.js"></script>
+<script src="data/activities-pakiet-2.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),out=$('out'),dlg=$('dlg');
+const AGES={'2-3':'2–3 lata','4-5':'4–5 lat','6-7':'6–7 lat'},CATS={mowa:'🗣️ Mowa i wyobraźnia',motoryka:'✋ Motoryka mała',wyciszenie:'🌙 Wyciszenie',szybkie:'🚗 Na szybko'};
+const fail=()=>{$('home').hidden=true;$('count').textContent='';$('clear2').hidden=true;$('tabs').hidden=$('filters').hidden=$('q').hidden=true;out.innerHTML='<p class="card">Nie udało się wczytać zabaw. Odśwież stronę. Awaryjnik Offline w stopce nadal działa.</p>'};
+try{
+const seen=new Set(),DB=(window.GG_ACTIVITIES||[]).filter(a=>{const ok=a&&a.id&&a.title&&CATS[a.category]&&Array.isArray(a.ageGroup)&&Array.isArray(a.steps)&&Array.isArray(a.materials)&&!seen.has(a.id);if(ok)seen.add(a.id);return ok});
+if(!DB.length)return fail();
+const byId=id=>DB.find(a=>a.id===id);
+const load=k=>{try{const v=JSON.parse(localStorage.getItem(k));return Array.isArray(v)?v:[]}catch(e){return[]}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let fav=load('gg-fav'),recent=load('gg-recent'),view='start',picked=null,limit=12;
+for(const[k,v]of Object.entries(AGES))$('age').add(new Option(v,k));
+for(const[k,v]of Object.entries(CATS))$('cat').add(new Option(v,k));
+const tags=a=>[...a.ageGroup.map(x=>AGES[x]),a.durationMin+' min','energia: '+a.energy,a.prep==='krotkie'?'krótkie przygotowanie':'bez przygotowania',a.mess?'🧹 Lekki bałagan':'✨ Zero bałaganu'].map(t=>`<span class="tag">${t}</span>`).join('');
+const heart=a=>`<button data-fav="${a.id}" aria-pressed="${fav.includes(a.id)}" aria-label="Ulubione: ${a.title}">♥</button>`;
+const meta=a=>[a.durationMin+' min',a.mess?'🧹 Lekki bałagan':'✨ Zero bałaganu'].join(' · ');
+const ageText=a=>a.ageGroup.length>1?a.ageGroup[0].split('-')[0]+'–'+a.ageGroup.at(-1).split('-')[1]+' lat':AGES[a.ageGroup[0]];
+const pic=a=>`<div class="pic"><img src="${a.imageUrl||'assets/zabawy/fallback.svg'}" alt="${a.imageAlt||'Ilustracja zabawy'}" loading="lazy" width="640" height="360"><span>${ageText(a)} · ${a.durationMin} min</span></div>`;
+const card=a=>`<article class="card">${pic(a)}<small>${CATS[a.category]}</small><h3>${a.title}</h3><div><b>Potrzebne:</b> ${a.materials.join(', ')}</div><details><summary>Jak się bawić</summary><ol>${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol></details><div><span class="tag">energia: ${a.energy}</span><span class="tag">${a.mess?'lekki bałagan':'zero bałaganu'}</span></div><div class="bar"><button data-open="${a.id}">Szczegóły</button>${heart(a)}</div></article>`;
+const grid=l=>l.length?`<div class="grid">${l.map(card).join('')}</div>`:'<p>Na razie nic tu nie ma.</p>';
+const filtered=()=>DB.filter(a=>(!$('age').value||a.ageGroup.includes($('age').value))&&(!$('cat').value||a.category===$('cat').value)&&(!$('time').value||a.durationMin<=+$('time').value)&&(!$('energy').value||a.energy===$('energy').value)&&(!$('noprep').checked||a.prep==='bez-przygotowania'));
+const norm=s=>s.toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function render(){
+for(const t of document.querySelectorAll('.tile'))t.setAttribute('aria-pressed',t.dataset.age?t.dataset.age===$('age').value:t.dataset.cat===$('cat').value);
+$('clear2').hidden=view==='lista'||view==='moje';
+for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.view===(view==='start'?'odkrywaj':view));
+$('filters').hidden=view==='lista'||view==='moje';$('q').hidden=view!=='lista';
+if(view==='start'||view==='odkrywaj'){const l=filtered(),n=l.length,w=n===1?'zabawę':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'zabawy':'zabaw';$('count').textContent=`Znaleziono ${n} ${w}`+($('age').value?' dla '+AGES[$('age').value]:'')+($('cat').value?' · '+CATS[$('cat').value]:'');$('draw').disabled=!n;
+out.innerHTML=grid(l.slice(0,limit))+(n>limit?'<p><button id="more">Pokaż więcej</button></p>':'')}
+else if(view==='lista'){$('count').textContent='Wszystkie zabawy';const q=norm($('q').value),l=DB.filter(a=>norm(a.title+' '+a.materials.join(' ')).includes(q)).sort((a,b)=>a.title.localeCompare(b.title,'pl'));
+out.innerHTML=Object.entries(CATS).map(([k,v])=>{const g=l.filter(a=>a.category===k);return g.length?`<h2>${v} (${g.length})</h2>${grid(g)}`:''}).join('')||'<p>Brak wyników.</p>'}
+else $('count').textContent='Moje zabawy',out.innerHTML='<h2>Ulubione</h2>'+grid(fav.map(byId).filter(Boolean))+'<h2>Ostatnio oglądane</h2>'+grid(recent.map(byId).filter(Boolean));
+}
+const tile=(key,val,icon,name,desc,bg)=>`<button class="tile" data-${key}="${val}" style="background:${bg}"><i aria-hidden="true">${icon}</i><b>${name}</b><span>${desc}</span></button>`;
+$('ageTiles').innerHTML=[['2-3','🧸','Pierwsze odkrycia','#ffe9c2'],['4-5','🎨','Małe ręce, wielkie pomysły','#dff0d6'],['6-7','🔭','Wyzwania i opowieści','#d8ecf8']].map(([v,i,d,b])=>tile('age',v,i,AGES[v],d,b)).join('');
+$('catTiles').innerHTML=[['mowa','🗣️','Mowa i wyobraźnia','Historie i role','#f4e3f5'],['motoryka','✋','Motoryka mała','Ćwiczenia dla rączek','#dff0d6'],['wyciszenie','🌙','Wyciszenie','Spokój przed snem','#e1e5fa'],['szybkie','🚗','Na szybko','W trasie i przy stole','#ffe4d6']].map(([v,i,n,d,b])=>tile('cat',v,i,n,d,b)).join('');
+function clearFilters(){for(const id of ['age','cat','time','energy','q'])$(id).value='';$('noprep').checked=false;picked=null;limit=12}
+const jump=()=>$('results').scrollIntoView({behavior:'smooth',block:'start'});
+function pick(key,val){$(key).value=$(key).value===val?'':val;view='odkrywaj';limit=12;render();jump()}
+function reset(){if(dlg.open)dlg.close();history.replaceState(null,'',location.pathname);clearFilters();view='start';render();scrollTo(0,0)}
+$('logo').onclick=e=>{e.preventDefault();reset()};
+$('clear2').onclick=()=>{clearFilters();render()};
+const text=a=>`${a.title} (${a.durationMin} min)\nPotrzebne: ${a.materials.join(', ')}\n${a.steps.map((s,i)=>i+1+'. '+s).join('\n')}${a.tip?'\nWskazówka: '+a.tip:''}`;
+function fill(a){dlg.innerHTML=`<button data-close>✕ Zamknij</button><h2>${a.title}</h2>${pic(a)}<div>${tags(a)}</div><p>${a.summary}</p><p><b>Potrzebne:</b> ${a.materials.join(', ')}</p><ol>${a.steps.map(s=>`<li>${s}</li>`).join('')}</ol><p class="cta"><span><b>Wskazówka dla rodzica:</b> ${a.tip||'Dopasuj tempo do dziecka i zakończ, gdy ma dość.'}</span></p><div class="bar">${heart(a)}<button data-copy="link">Kopiuj link</button><button data-copy="opis">Kopiuj opis</button></div><p id="msg" role="status" style="overflow-wrap:anywhere;white-space:pre-line"></p>`;picked=a}
+function route(){const a=byId(location.hash.replace('#zabawa-',''));
+if(!a||!location.hash.startsWith('#zabawa-')){if(dlg.open)dlg.close();return}
+fill(a);if(!dlg.open)dlg.showModal();recent=[a.id,...recent.filter(x=>x!==a.id)].slice(0,12);save('gg-recent',recent);render()}
+dlg.addEventListener('close',()=>{if(location.hash.startsWith('#zabawa-'))history.replaceState(null,'',location.pathname+location.search)});
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.view){view=d.view;render();if(!b.closest('#tabs'))jump()}
+if(b.id==='more'){limit+=12;render()}
+if('go'in d){view='odkrywaj';render();jump()}
+if(d.age)pick('age',d.age);
+if(d.cat)pick('cat',d.cat);
+if(d.open)location.hash='zabawa-'+d.open;
+if('close'in d)dlg.close();
+if(d.fav){fav=fav.includes(d.fav)?fav.filter(x=>x!==d.fav):[...fav,d.fav];save('gg-fav',fav);document.querySelectorAll(`[data-fav="${d.fav}"]`).forEach(x=>x.setAttribute('aria-pressed',fav.includes(d.fav)));if(view==='moje')render()}
+if(d.copy){const t=d.copy==='link'?location.href:text(picked);try{await navigator.clipboard.writeText(t);$('msg').textContent='Skopiowano ✓'}catch(x){$('msg').textContent=t}}});
+$('filters').addEventListener('change',render);$('q').addEventListener('input',render);
+$('draw').onclick=()=>{const l=filtered(),p=l.filter(a=>a!==picked),s=p.length?p:l;if(s.length)location.hash='zabawa-'+s[Math.random()*s.length|0].id};
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'&&i.closest('.pic')&&!i.src.endsWith('fallback.svg'))i.src='assets/zabawy/fallback.svg'},true);
+addEventListener('hashchange',route);render();route();
+}catch(e){console.warn(e);fail()}
+})();
+</script>
+</body>
+</html>
