@@ -34,6 +34,7 @@ section>h2{margin:3.5rem 0 1rem}footer{margin-top:3rem}
 .grid{align-items:start}.pic{position:relative;overflow:hidden;border-radius:16px;flex:none}.pic img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;transition:transform .3s}.card:hover .pic img{transform:scale(1.05)}
 .pic span{position:absolute;left:8px;bottom:8px;background:#fffffff0;border-radius:99px;padding:.1rem .7rem;font-size:.85rem;font-weight:700;color:var(--deep)}summary{cursor:pointer;font-weight:700}
 @media (prefers-reduced-motion:reduce){.pic img{transition:none}}
+.share{margin:1rem 0}
 .awaryjnik-footer{text-align:center;background:var(--soft);border:2px solid var(--line);border-radius:24px;padding:1.5rem}
 .cta{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center;background:var(--soft);border-radius:18px;padding:.8rem 1rem}
 </style>
@@ -58,11 +59,14 @@ section>h2{margin:3.5rem 0 1rem}footer{margin-top:3rem}
 <button class="btn" id="draw">🎲 Losuj zabawę</button>
 </div>
 <input id="q" type="search" placeholder="Szukaj po tytule lub materiałach" aria-label="Szukaj" style="width:100%" hidden>
+<div class="cta share"><b>Masz sprawdzoną zabawę? Pokaż ją innym rodzicom.</b><a class="btn share-link" href="[WKLEJ LINK DO FORMULARZA]" target="_blank" rel="noopener noreferrer">Podziel się swoją zabawą</a></div>
 <div id="out" aria-live="polite"></div>
 </section>
-<section id="community" hidden aria-labelledby="community-title">
+<section id="community" aria-labelledby="community-title">
 <h2 id="community-title">Zabawy od rodziców</h2>
+<p id="community-status" role="status">Wczytuję zabawy od rodziców…</p>
 <div class="grid" id="community-list"></div>
+<p style="text-align:center;margin-top:1.5rem"><a class="btn share-link" href="[WKLEJ LINK DO FORMULARZA]" target="_blank" rel="noopener noreferrer">Podziel się swoją zabawą</a></p>
 </section>
 </main>
 <footer><div class="awaryjnik-footer">
@@ -166,17 +170,19 @@ if(materials){const m=el('div','');m.append(el('b','Potrzebne: '),materials);c.a
 if(author)c.append(el('small','Podpis: '+author));
 return c;
 }
+const status=document.getElementById('community-status');
+const ERROR='Nie udało się teraz wczytać zabaw od rodziców. Spróbuj odświeżyć stronę.';
 async function load(){
-if(!window.Papa)return;
+if(!window.Papa){status.textContent=ERROR;return}
 try{
 const res=await fetch(CSV_URL,{cache:'no-store'});
 if(!res.ok||(res.headers.get('content-type')||'').includes('text/html'))throw new Error('Arkusz nie jest publicznie dostępny jako CSV');
 const rows=Papa.parse(await res.text(),{skipEmptyLines:'greedy'}).data.slice(1);
 const cards=rows.filter(r=>(r[6]||'').trim()==='zatwierdzone').map(card).filter(Boolean);
-if(!cards.length)return;
+if(!cards.length){status.textContent='Pierwsze zabawy od rodziców czekają na akceptację.';return}
 document.getElementById('community-list').replaceChildren(...cards);
-document.getElementById('community').hidden=false;
-}catch(e){console.info('Zabawy od rodziców: '+e.message)}
+status.hidden=true;
+}catch(e){status.textContent=ERROR;console.info('Zabawy od rodziców: '+e.message)}
 }
 load();
 })();
